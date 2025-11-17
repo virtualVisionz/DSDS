@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Client</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .email-item:hover {
+            background-color: #f3f4f6;
+        }
+        .email-item.read {
+            opacity: 0.7;
+        }
+        .email-item.unread {
+            font-weight: 600;
+        }
+        .compose-modal {
+            display: none;
+        }
+        .compose-modal.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Top Navigation Bar -->
+    <div class="bg-white border-b border-gray-200 px-6 py-3">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-envelope text-blue-600 text-xl"></i>
+                    <h1 class="text-xl font-semibold text-gray-900">Email Client</h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="relative p-2 text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-bell"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <div class="text-sm font-medium text-gray-900" id="user-name">User</div>
+                        <div class="text-xs text-gray-500" id="user-email">user@example.com</div>
+                    </div>
+                    <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-medium" id="user-avatar">
+                        U
+                    </div>
+                    <div class="relative">
+                        <button id="user-menu-btn" class="p-1 text-gray-600 hover:text-gray-800">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-user mr-2"></i> Profile
+                            </a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-cog mr-2"></i> Settings
+                            </a>
+                            <hr class="my-1">
+                            <button id="logout-btn" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white border-r border-gray-200">
+            <div class="p-4">
+                <button id="compose-btn" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                    <i class="fas fa-pen"></i>
+                    Compose
+                </button>
+            </div>
+            <nav class="px-2">
+                <ul class="space-y-1">
+                    <li>
+                        <a href="#" class="folder-item flex items-center px-3 py-2 rounded-lg hover:bg-gray-100 text-gray-700 bg-blue-50 text-blue-700" data-folder="inbox">
+                            <i class="fas fa-inbox w-5"></i>
+                            <span class="ml-3">Inbox</span>
+                            <span class="ml-auto bg-blue-600 text-white text-xs px-2 py-1 rounded-full">3</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="folder-item flex items-center px-3 py-2 rounded-lg hover:bg-gray-100 text-gray-700" data-folder="sent">
+                            <i class="fas fa-paper-plane w-5"></i>
+                            <span class="ml-3">Sent</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="folder-item flex items-center px-3 py-2 rounded-lg hover:bg-gray-100 text-gray-700" data-folder="drafts">
+                            <i class="fas fa-file-alt w-5"></i>
+                            <span class="ml-3">Drafts</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="folder-item flex items-center px-3 py-2 rounded-lg hover:bg-gray-100 text-gray-700" data-folder="trash">
+                            <i class="fas fa-trash w-5"></i>
+                            <span class="ml-3">Trash</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex">
+            <!-- Email List -->
+            <div class="w-96 bg-white border-r border-gray-200">
+                <div class="p-4 border-b border-gray-200">
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="search-input" placeholder="Search emails..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button class="px-3 py-2 text-gray-600 hover:text-gray-800">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="email-list" class="overflow-y-auto">
+                    <!-- Email items will be populated here -->
+                </div>
+            </div>
+
+            <!-- Email Content -->
+            <div class="flex-1 bg-white">
+                <div id="email-content" class="h-full flex items-center justify-center text-gray-500">
+                    <div class="text-center">
+                        <i class="fas fa-envelope-open text-6xl mb-4 text-gray-300"></i>
+                        <p>Select an email to read</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compose Modal -->
+    <div id="compose-modal" class="compose-modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl mx-4">
+            <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold">New Message</h3>
+                <button id="close-compose" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-4">
+                <div class="space-y-4">
+                    <div>
+                        <input type="email" id="to-input" placeholder="To" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <input type="text" id="subject-input" placeholder="Subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <textarea id="message-input" placeholder="Message" rows="10" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 mt-4">
+                    <button id="save-draft" class="px-4 py-2 text-gray-600 hover:text-gray-800">
+                        Save Draft
+                    </button>
+                    <button id="send-email" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                        Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
